@@ -28,7 +28,23 @@ Format: **what happened → why → what I did → did it work**
 
 ## Real tests
 
-### Test 1: _(who, date, how long the call was)_
+### Test 1: Local voice test (2026-12-15, ~2m 51s, `complete`)
+- Recording / transcript: `data/transcripts/2026-12-15_22-19-38.txt` (row 1 in `data/checkins.csv`)
+- What happened:
+  - **Initial startup latency + premature silence reprompt:** Call connected at `22:19:42`, first greeting played at `22:19:57` (~15s). `silence #1` triggered at `22:20:09` (12s after greeting), causing the user's `"ठीक है।"` at `22:20:14` to interrupt the reprompt, followed by a ~25s pause before the agent resumed at `22:20:39`.
+  - **Hindi STT homophones (`saaras` codemix):** `"भूल गई"` (forgot) was transcribed as `"बोल गई"` (`"वो दोपहर वाली बोल गई"`), and `"नयी मँगा देना"` (order new ones) was transcribed as `"नहीं मंगा देना"`. The LLM still inferred the right meaning from context (`"BP medicine is running low, please order more."`).
+  - **Twice-daily dose collapsed into `taken`:** User clearly said they missed the afternoon sugar tablet (`Glycomet 500`) and only took the dinner one (`"हाँ, dinner के बाद ली"`). Because `patient.json` has a single entry for `Glycomet 500` (`"after lunch and after dinner"`), `save_checkin` logged `Telma 40`, `Glycomet 500 (took it after dinner)`, and `Shelcal` all under `taken`, losing the missed afternoon dose.
+- What I kept / noted to change:
+  - Split multi-dose medicines (e.g. `Glycomet 500 (lunch)` and `Glycomet 500 (dinner)`) into separate entries in `patient.json` so a missed afternoon dose isn't hidden under `taken`.
+
+### Test 2: Urgent alert + Telegram + silence wrap-up (2026-12-15, ~2m 37s, `partial`)
+- Recording / transcript: `data/transcripts/2026-12-15_22-43-03.txt` (row 2 in `data/checkins.csv`)
+- What happened:
+  - **Red-flag detection worked mid-call:** Reporting fast heartbeat and breathlessness immediately triggered `send_urgent_alert` at `22:44:26` (`"Sunita reports heart beating very fast and unable to breathe or catch breath"`), and the agent calmly instructed the user to wait for Rohit and call `112` or a neighbor.
+  - **Silence fallback worked:** When the user stopped responding (`silence #1` → `silence #2` → `silence #3`), the pipeline automatically saved a `partial` check-in at `22:45:40` instead of losing the record.
+  - **Missing `USER:` lines in transcript & Hindi tool arguments:** None of the `USER:` turns were written to `2026-12-15_22-43-03.txt` even though the LLM clearly heard and responded to the user (including logging `"BP की गोली खत्म हो गई है, refill चाहिए।"`). Also, Sarvam's LLM wrote the `save_checkin` CSV fields (`feeling`, `symptoms`, `summary`) in Hindi instead of English, and turn latency remained ~18–20s on the first turn and post-alert turn.
+
+### Test 3: _(Real tester session + demo video — add date, who tried it, and quotes after recording)_
 - Recording / transcript: `data/transcripts/...`
 - What went wrong:
   - ...
@@ -37,14 +53,11 @@ Format: **what happened → why → what I did → did it work**
 - What I changed:
   - ...
 
-### Test 2: _(after fixes)_
-- ...
-
 ---
 
 ## Checklist of things to watch for in real calls
 - [ ] Cut off mid-sentence during a thinking pause (→ `turn_taking`)
-- [ ] Medicine names misheard (→ check transcript; `looks_like`; STT `mode`)
+- [x] Medicine names / Hindi words misheard (→ e.g. `"भूल गई"` → `"बोल गई"`, `"नयी मँगा देना"` → `"नहीं मंगा देना"` in Test 1)
 - [ ] "Haan" recorded as taken when it meant "I'm listening"
 - [ ] Agent heard its own voice through the speaker and interrupted itself (→ headphones)
 - [ ] TV / kitchen noise triggered turns
@@ -52,4 +65,4 @@ Format: **what happened → why → what I did → did it work**
 - [ ] Went off topic and never came back
 - [ ] Gave anything that sounds like medical advice
 - [ ] Said "I've told Rohit" when Telegram actually failed
-- [ ] Latency: long gaps before it answers (note roughly how long)
+- [x] Latency: long gaps before it answers (observed ~15–25s on initial greeting / post-alert turns in Tests 1 & 2)
