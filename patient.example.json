@@ -1,0 +1,61 @@
+{
+  "agent_name": "Saathi",
+  "timezone": "Asia/Kolkata",
+
+  "patient": {
+    "name": "Sunita",
+    "address_as": "Mummy",
+    "notes_for_agent": "Is 68, a little hard of hearing, prefers Hindi. Likes to chat about the grandkids."
+  },
+
+  "family": {
+    "names": "Rohit",
+    "emergency_number": "112"
+  },
+
+  "language": {
+    "code": "hi-IN",
+    "reply_style": "Speak in simple, warm Hindi the way a family member would, written in Devanagari script. Common English words that older Indians use (BP, sugar, tablet, doctor, report) can stay in English."
+  },
+
+  "medicines": [
+    {
+      "name": "Telma 40",
+      "purpose": "BP",
+      "looks_like": "small white round tablet",
+      "when": "morning after breakfast",
+      "due_by_hour": 10
+    },
+    {
+      "name": "Glycomet 500",
+      "purpose": "sugar",
+      "looks_like": "big white long tablet",
+      "when": "after lunch and after dinner",
+      "due_by_hour": 14
+    },
+    {
+      "name": "Shelcal",
+      "purpose": "calcium",
+      "looks_like": "pink tablet",
+      "when": "night after dinner",
+      "due_by_hour": 21
+    }
+  ],
+
+  "voice": {
+    "speaker": "priya",
+    "pace": 0.85
+  },
+
+  "speech_to_text": {
+    "mode": "codemix"
+  },
+
+  "turn_taking": {
+    "mode": "smart",
+    "pause_secs": 1.6,
+    "silence_reprompt_secs": 12
+  },
+
+  "extra_red_flags": []
+}
