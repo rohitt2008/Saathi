@@ -2,7 +2,7 @@
 
 
 
-**Demo video:** _TODO: paste link to < 5 min video of another person trying it_ · **Code:** https://github.com/rohitt2008/Voice_agent
+**Demo video:** https://drive.google.com/file/d/10IA-Std4urw7IMn8tsFycMUYijwqqDrL/view?usp=sharing · **Code:** https://github.com/rohitt2008/Voice_agent
 
 ## Who it's for and why
 My mother takes 4 medicines a day. I call to ask whether she took them, and the answer is usually
@@ -27,9 +27,15 @@ agencies; clinics doing follow-up for chronic patients (BP, diabetes).
 - **15–20s initial/turn latency & premature `silence #1`:** Triggered a reprompt 12s after greeting
   and caused an interruption; raising `silence_reprompt_secs` and tuning `turn_taking` helps.
 
-## What happened when _they_ tried it
-_TODO: after your mother / another person tries a check-in for the demo video, write 2–3 lines on
-what they said, where they got confused, or what surprised you (quote `data/transcripts/...`)._
+## What happened when they tried it
+- In the recorded walkthrough (`data/transcripts/2026-12-16_03-07-57.txt`), running at 3:08 AM meant
+  Saathi skipped asking about daytime/evening doses (`"अभी आपकी कोई भी medicine due नहीं है"`),
+  moved directly to feeling & family messages, and captured the refill request (`"हाँ। मेरे BP की
+  medicine खत्म हो गई है।"`).
+- When a chest-symptom red flag came up (`"मुझे बहुत तेज."` / `"heart attack types आ रहा है।"`),
+  `turn_taking` split the sentence across two turns 2 seconds apart, yet `send_urgent_alert` still
+  fired within 1 second and saved a `partial` check-in (`Telma 40; Glycomet 500; Shelcal` under
+  `not_due_yet`) with the urgent alert attached for Telegram.
 
 ## Next week
 - Call them automatically at a set time each day (outbound phone call through Exotel/Twilio), with

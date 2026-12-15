@@ -44,19 +44,17 @@ Format: **what happened → why → what I did → did it work**
   - **Silence fallback worked:** When the user stopped responding (`silence #1` → `silence #2` → `silence #3`), the pipeline automatically saved a `partial` check-in at `22:45:40` instead of losing the record.
   - **Missing `USER:` lines in transcript & Hindi tool arguments:** None of the `USER:` turns were written to `2026-12-15_22-43-03.txt` even though the LLM clearly heard and responded to the user (including logging `"BP की गोली खत्म हो गई है, refill चाहिए।"`). Also, Sarvam's LLM wrote the `save_checkin` CSV fields (`feeling`, `symptoms`, `summary`) in Hindi instead of English, and turn latency remained ~18–20s on the first turn and post-alert turn.
 
-### Test 3: _(Real tester session + demo video — add date, who tried it, and quotes after recording)_
-- Recording / transcript: `data/transcripts/...`
-- What went wrong:
-  - ...
-- What they said or did:
-  - ...
-- What I changed:
-  - ...
+### Test 3: Walkthrough demo call (2026-12-16, ~1m 15s, `partial`)
+- Recording / transcript: `data/transcripts/2026-12-16_03-07-57.txt` (row 3 in `data/checkins.csv`)
+- What happened:
+  - **Time-of-day gating worked:** Because the call ran at `03:08 AM` (before `due_by_hour` 10, 14, and 21), Saathi skipped asking about medicines (`"अभी आपकी कोई भी medicine due नहीं है"`) and marked all three `not_due_yet`.
+  - **Refill + immediate urgent alert worked:** After capturing `"हाँ। मेरे BP की medicine खत्म हो गई है।"`, the user reported `"मुझे बहुत तेज."` (`03:09:06`) followed by `"heart attack types आ रहा है।"` (`03:09:08`). `URGENT ALERT` fired 1 second later at `03:09:09`, and `save_checkin status=partial` saved at `03:09:13`.
+  - **Mid-sentence turn split:** A ~2s pause after `"मुझे बहुत तेज."` split one sentence into two user turns (`03:09:06` and `03:09:08`), though the LLM still combined both turns accurately.
 
 ---
 
 ## Checklist of things to watch for in real calls
-- [ ] Cut off mid-sentence during a thinking pause (→ `turn_taking`)
+- [x] Cut off mid-sentence during a thinking pause (observed split `"मुझे बहुत तेज."` / `"heart attack types आ रहा है।"` in Test 3)
 - [x] Medicine names / Hindi words misheard (→ e.g. `"भूल गई"` → `"बोल गई"`, `"नयी मँगा देना"` → `"नहीं मंगा देना"` in Test 1)
 - [ ] "Haan" recorded as taken when it meant "I'm listening"
 - [ ] Agent heard its own voice through the speaker and interrupted itself (→ headphones)
