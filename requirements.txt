@@ -1,0 +1,8 @@
+pipecat-ai[webrtc,silero,sarvam,google,runner]==1.18.0
+python-dotenv
+httpx
+gspread  # only needed if you log to a Google Sheet
+
+# tests
+pytest
+pytest-asyncio
